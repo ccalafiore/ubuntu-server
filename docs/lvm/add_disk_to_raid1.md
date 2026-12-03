@@ -9,7 +9,7 @@ Identify the device names and paths of the new drive (e.g., `nvme2n1` and
 `lsblk`. You can run the command without options for minimal device info.
 
 The name of a phisical drive should start with either `sd` (sata disk) or
-`nvme` (Non-Volatile Memory Express). It starts with `sd` if it is phisically
+`nvme` (Non-Volatile Memory Express). It starts with `sd` if it is physically
 connected to the motherboard via a SATA port. However, it starts with `nvme` if
 it is connected via a PCIe port. In my case, the name and path of the new device are `nvme2n1` and
 `/dev/nvme2n1`, in turn.
