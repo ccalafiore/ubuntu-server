@@ -55,7 +55,7 @@ Server:
 ## 3. Ubuntu Host Firewall (`ufw`)
 
 Install `ufw` (Uncomplicated Firewall) and permit SSH, Caddy web ports (`80`, `443`), and Nextcloud Snap's direct local
-HTTP port (`8080`):
+ports (`8080`, `8443`):
 
 ```bash
 sudo apt update && sudo apt install -y ufw
