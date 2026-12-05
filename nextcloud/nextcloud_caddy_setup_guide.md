@@ -6,15 +6,15 @@ external drive storage and Nextcloud Office (Collabora Online).
 
 ## Architecture Overview
 
-| Component               | Configuration / Value                       | Role                                                                      | 
-|-------------------------|---------------------------------------------|---------------------------------------------------------------------------| 
-| **OS**                  | Ubuntu Server 26                            | Host operating system                                                     | 
-| **Server LAN IP**       | `192.168.0.200` (`enp7s0`)                  | Primary Ethernet interface (`wlo1` / `192.168.0.201` unused)              | 
-| **Domain**              | `carmelo-cloud.duckdns.org`                 | Public Dynamic DNS pointing to the router's public WAN IP                 | 
-| **Reverse Proxy**       | Caddy (`80/tcp`, `443/tcp`)                 | Handles automatic Let's Encrypt TLS certificates and forwards traffic     | 
-| **Nextcloud Snap**      | Ports `8080/tcp` (HTTP), `8443/tcp` (HTTPS) | Application server running behind Caddy                                   |
-| **Collabora CODE**      | Docker on `127.0.0.1:9980`                  | Standalone Collabora Online server for Nextcloud Office (`richdocuments`) |
-| **Optional Data Drive** | `/mnt/storage/nextcloud-data`               | External storage path compatible with Snap AppArmor (`removable-media`)   | 
+| Component               | Configuration / Value         | Role                                                                      | 
+|-------------------------|-------------------------------|---------------------------------------------------------------------------| 
+| **OS**                  | Ubuntu Server 26              | Host operating system                                                     | 
+| **Server LAN IP**       | `192.168.0.200` (`enp7s0`)    | Primary Ethernet interface (`wlo1` / `192.168.0.201` unused)              | 
+| **Domain**              | `carmelo-cloud.duckdns.org`   | Public Dynamic DNS pointing to the router's public WAN IP                 | 
+| **Reverse Proxy**       | Caddy (`80/tcp`, `443/tcp`)   | Handles automatic Let's Encrypt TLS certificates and forwards traffic     | 
+| **Nextcloud Snap**      | Ports `8080/tcp` (HTTP)       | Application server running behind Caddy                                   |
+| **Collabora CODE**      | Docker on `127.0.0.1:9980`    | Standalone Collabora Online server for Nextcloud Office (`richdocuments`) |
+| **Optional Data Drive** | `/mnt/storage/nextcloud-data` | External storage path compatible with Snap AppArmor (`removable-media`)   | 
 
 ## 1. Public IP & DNS Resolution Checks
 
@@ -54,16 +54,13 @@ Server:
 
 ## 3. Ubuntu Host Firewall (`ufw`)
 
-Install `ufw` (Uncomplicated Firewall) and permit SSH, Caddy web ports (`80`, `443`), and Nextcloud Snap's direct local
-ports (`8080`, `8443`):
+Install `ufw` (Uncomplicated Firewall) and permit SSH, Caddy web ports (`80`, `443`):
 
 ```bash
 sudo apt update && sudo apt install -y ufw
 sudo ufw allow OpenSSH
 sudo ufw allow 80/tcp
 sudo ufw allow 443/tcp
-sudo ufw allow 8080/tcp
-sudo ufw allow 8443/tcp
 sudo ufw enable
 ```
 
@@ -100,12 +97,6 @@ Add it if it's not already there:
 # Add local LAN IP to trusted_domains
 sudo nextcloud.occ config:system:set trusted_domains 2 --value="192.168.0.200"
 ```
-
-Run the below command, so Nextcloud Snap generates the self-signed certificate and restarts Apache to listen on 8443.
-```bash
-sudo nextcloud.enable-https self-signed
-```
-* **Verification**: `ss -tlnp | grep 8443` shows Nextcloud's Apache listening on *:8443.
 
 ## 5. Nextcloud Office (`richdocuments`) & Collabora Online Fix
 
@@ -256,6 +247,7 @@ ls -la /var/snap/nextcloud/common/nextcloud/data
 
 ## 9. Working Access Endpoints
 
-* **Remote & Local HTTPS (Primary):** `https://carmelo-cloud.duckdns.org` (valid Let's Encrypt certificate;
-`http://carmelo-cloud.duckdns.org` automatically redirects to HTTPS)
-* **Direct Local LAN HTTPS:** `https://192.168.0.200:8443`
+* **Remote & Local HTTPS (Primary):** [https://carmelo-cloud.duckdns.org(https://carmelo-cloud.duckdns.org) (valid Let's
+Encrypt certificate; [http://carmelo-cloud.duckdns.org](http://carmelo-cloud.duckdns.org) automatically redirects to
+HTTPS)
+
