@@ -63,6 +63,7 @@ sudo ufw allow OpenSSH
 sudo ufw allow 80/tcp
 sudo ufw allow 443/tcp
 sudo ufw allow 8080/tcp
+sudo ufw allow 8443/tcp
 sudo ufw enable
 ```
 
@@ -74,14 +75,14 @@ sudo ufw status
 
 ## 4. Nextcloud Snap Port & Trusted Domain Configuration
 
-Shift Nextcloud Snap off port `80` onto `8080` (and `8443` for HTTPS) so Caddy can bind to ports `80` and `443`. Then
-configure trusted domains, reverse proxy parameters, and overwrite URLs via `nextcloud.occ`:
+Shift Nextcloud Snap off port `80` and `443` onto `8080` for HTTP and `8443` for HTTPS, so Caddy can bind to ports `80`
+and `443`. Then, configure trusted domains, reverse proxy parameters, and overwrite URLs via `nextcloud.occ`:
 
 ```bash
 # Move Nextcloud Snap to ports 8080 (HTTP) and 8443 (HTTPS)
 sudo snap set nextcloud ports.http=8080 ports.https=8443
 
-# Add public domain and local LAN IP to trusted_domains
+# Add public domain to trusted_domains
 sudo nextcloud.occ config:system:set trusted_domains 1 --value="carmelo-cloud.duckdns.org"
 
 # Configure reverse proxy and public HTTPS URL generation
@@ -89,6 +90,22 @@ sudo nextcloud.occ config:system:set trusted_proxies 0 --value="127.0.0.1"
 sudo nextcloud.occ config:system:set overwrite.cli.url --value="https://carmelo-cloud.duckdns.org"
 sudo nextcloud.occ config:system:set overwriteprotocol --value="https"
 ```
+
+Verify that the local LAN IP `192.168.0.200` is listed in `trusted_domains`:
+```bash
+sudo nextcloud.occ config:system:get trusted_domains
+```
+Add it if it's not already there:
+```bash
+# Add local LAN IP to trusted_domains
+sudo nextcloud.occ config:system:set trusted_domains 2 --value="192.168.0.200"
+```
+
+Run the below command, so Nextcloud Snap generates the self-signed certificate and restarts Apache to listen on 8443.
+```bash
+sudo nextcloud.enable-https self-signed
+```
+* **Verification**: `ss -tlnp | grep 8443` shows Nextcloud's Apache listening on *:8443.
 
 ## 5. Nextcloud Office (`richdocuments`) & Collabora Online Fix
 
@@ -141,8 +158,8 @@ sudo apt install -y caddy
 
 ### Configure `/etc/caddy/Caddyfile` and Reload Caddy
 
-Set `/etc/caddy/Caddyfile` to reverse-proxy `carmelo-cloud.duckdns.org` to Collabora on to `127.0.0.1:9980` and
-Nextcloud Snap on `127.0.0.1:8080`:
+Set `/etc/caddy/Caddyfile` to reverse-proxy `carmelo-cloud.duckdns.org` to Collabora on `127.0.0.1:9980` and Nextcloud
+Snap on `127.0.0.1:8080`:
 
 ```caddyfile
 carmelo-cloud.duckdns.org {
@@ -241,4 +258,4 @@ ls -la /var/snap/nextcloud/common/nextcloud/data
 
 * **Remote & Local HTTPS (Primary):** `https://carmelo-cloud.duckdns.org` (valid Let's Encrypt certificate;
 `http://carmelo-cloud.duckdns.org` automatically redirects to HTTPS)
-* **Direct Local LAN HTTPS:** `https://192.168.0.200:8080`
+* **Direct Local LAN HTTPS:** `https://192.168.0.200:8443`
