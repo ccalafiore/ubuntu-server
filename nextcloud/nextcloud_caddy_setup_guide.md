@@ -45,8 +45,8 @@ domain does not have an active IP record yet or DNS has not propagated.
 Configure the router's inbound firewall / port-forwarding rules to direct external HTTP and HTTPS traffic to the Ubuntu
 Server:
 
-* **Source IPv4 start address:** `0.0.0.0`
-* **Source IPv4 finish address:** `0.0.0.0`
+* **Source IPv4 start address:** `0.0.0.0` or `0.0.0.0/0` or `any`
+* **Source IPv4 finish address:** `0.0.0.0` or `0.0.0.0/0` or `any`
 * **Destination IPv4 address:** `192.168.0.200`
 * **Forwarded Services / Ports:**
   * TCP `80` (HTTP) — **ALLOW**
@@ -72,12 +72,14 @@ sudo ufw status
 
 ## 4. Nextcloud Snap Port & Trusted Domain Configuration
 
-Shift Nextcloud Snap off port `80` and `443` onto `8080` for HTTP and `8443` for HTTPS, so Caddy can bind to ports `80`
+Shift Nextcloud Snap off port `80` and `443` onto `8080` for HTTP, so Caddy can bind to ports `80`
 and `443`. Then, configure trusted domains, reverse proxy parameters, and overwrite URLs via `nextcloud.occ`:
 
 ```bash
-# Move Nextcloud Snap to ports 8080 (HTTP) and 8443 (HTTPS)
-sudo snap set nextcloud ports.http=8080 ports.https=8443
+# Move Nextcloud Snap to ports 8080 (HTTP)
+sudo snap set nextcloud ports.http=8080
+# Comment the above and Uncomment the below to Move Nextcloud Snap to ports 8080 (HTTP) and 8443 (HTTPS)
+# sudo snap set nextcloud ports.http=8080 ports.https=8443
 
 # Add public domain to trusted_domains
 sudo nextcloud.occ config:system:set trusted_domains 1 --value="carmelo-cloud.duckdns.org"
@@ -97,6 +99,9 @@ Add it if it's not already there:
 # Add local LAN IP to trusted_domains
 sudo nextcloud.occ config:system:set trusted_domains 2 --value="192.168.0.200"
 ```
+
+Do not run `sudo nextcloud.enable-https self-signed`. `nextcloud.enable-https` should stay off while Caddy handles
+Transport Layer Security (TLS) certificates.
 
 ## 5. Nextcloud Office (`richdocuments`) & Collabora Online Fix
 
@@ -247,7 +252,7 @@ ls -la /var/snap/nextcloud/common/nextcloud/data
 
 ## 9. Working Access Endpoints
 
-* **Remote & Local HTTPS (Primary):** [https://carmelo-cloud.duckdns.org(https://carmelo-cloud.duckdns.org) (valid Let's
+* **Remote & Local HTTPS (Primary):** [https://carmelo-cloud.duckdns.org](https://carmelo-cloud.duckdns.org) (valid Let's
 Encrypt certificate; [http://carmelo-cloud.duckdns.org](http://carmelo-cloud.duckdns.org) automatically redirects to
 HTTPS)
 
